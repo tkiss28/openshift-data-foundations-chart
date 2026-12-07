@@ -63,3 +63,35 @@ tests:
       - matchRegex:
           path: spec.jobTemplate.spec.template.spec.containers[0].command[2]
           pattern: LABELED_COUNT=
+
+  - it: Should require the configured minimum number of labeled nodes
+    set:
+      storageSystem:
+        inventory:
+          useSpecificNodes: false
+          minimumLabeledNodes: 1
+    asserts:
+      - matchRegex:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command[2]
+          pattern: if \[ "\$LABELED_COUNT" -lt 1 \]
+      - matchRegex:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command[2]
+          pattern: At least 1 nodes must be labeled
+
+  - it: Should default to requiring 3 labeled nodes
+    set:
+      storageSystem:
+        inventory:
+          useSpecificNodes: false
+    asserts:
+      - matchRegex:
+          path: spec.jobTemplate.spec.template.spec.containers[0].command[2]
+          pattern: if \[ "\$LABELED_COUNT" -lt 3 \]
+
+  - it: Should not render in standalone MCG mode
+    set:
+      odf:
+        mcgStandalone: true
+    asserts:
+      - hasDocuments:
+          count: 0

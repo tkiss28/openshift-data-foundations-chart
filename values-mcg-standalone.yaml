@@ -1,0 +1,51 @@
+# Example: standalone Multicloud Object Gateway (MCG) — NooBaa S3 only,
+# no Ceph (no OSDs, monitors, RGW or CephObjectStore). Fits single-node /
+# few-node clusters (SNO, CRC). Matches the topology validated on an SNO
+# cluster running ODF 4.21: a StorageCluster with no storageDeviceSets and
+# multiCloudGateway.reconcileStrategy: standalone; the ODF operator then
+# creates the NooBaa system and a default pv-pool BackingStore.
+#
+# Prerequisite: the ODF operator must already be installed in the
+# odf.namespace — this chart does not subscribe to it (e.g. install via the
+# OpenShift console or an odf-operator Subscription).
+#
+# Use with: helm template . -f values-mcg-standalone.yaml
+odf:
+  mcgStandalone: true
+  # NooBaa DB (and, by default, the BackingStore pv-pool) volumes land on
+  # this storage class — on SNO typically the LVMS class.
+  noobaaDbStorageClassName: lvms-vg1
+
+  # NooBaa sizing can be lowered for small clusters, e.g.:
+  # noobaacore:
+  #   requests:
+  #     cpu: 500m
+  #     memory: 1Gi
+  # noobaadb:
+  #   requests:
+  #     cpu: 500m
+  #     memory: 1Gi
+
+# --- Alternative: small *full* ODF (Ceph included, lab-grade) on a
+# --- few-node cluster. Uncomment instead of the block above.
+# odf:
+#   storageDeviceSets:
+#     count: 1
+#     replica: 1
+#   osd:
+#     pvc:
+#       storage: 100Gi
+#       storageClassName: lvms-vg1
+# storageSystem:
+#   inventory:
+#     useSpecificNodes: false
+#     minimumLabeledNodes: 1
+# objectStorage:
+#   dataPool:
+#     replicas: 1
+#     failureDomain: osd
+#   metadataPool:
+#     replicas: 1
+#     failureDomain: osd
+#   gateway:
+#     instances: 1

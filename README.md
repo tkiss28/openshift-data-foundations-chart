@@ -71,12 +71,14 @@ default failure domain for objectStorage.
 | objectStorage.enable | bool | `true` | Deploy object storage (Ceph RGW, NooBaa MCG, and related StorageClasses/Routes). When false, NooBaa reconciliation is disabled. |
 | objectStorage.gateway.instances | int | `2` |  |
 | objectStorage.metadataPool.failureDomain | string | `"host"` | Failuredomain for the metadataPool |
+| objectStorage.metadataPool.replicas | int | `3` | Number of replicas for the metadataPool |
 | objectStorage.resources.limits.cpu | string | `"2"` |  |
 | objectStorage.resources.limits.memory | string | `"6Gi"` |  |
 | objectStorage.resources.requests.cpu | string | `"1"` |  |
 | objectStorage.resources.requests.memory | string | `"4Gi"` |  |
 | odf.enable_mirroring | bool | `false` |  |
 | odf.externalUrl | string | `"https://s3-rgw-openshift-storage"` |  |
+| odf.mcgStandalone | bool | `false` | Deploy only the standalone Multicloud Object Gateway (NooBaa): the StorageCluster is created without storageDeviceSets or Ceph daemons and with multiCloudGateway.reconcileStrategy: standalone, so no OSDs, monitors or RGW are deployed. Fits single-node / few-node clusters (SNO). Requires objectStorage.enable: true; skips the node-labeling Jobs, the wait-for-mcp Job, the CephObjectStore and the RGW StorageClass/Route. The ODF operator must already be installed (this chart does not subscribe to it). |
 | odf.mds.requests.cpu | int | `3` |  |
 | odf.mds.requests.memory | string | `"8Gi"` |  |
 | odf.mgr.requests.cpu | int | `1` |  |
@@ -84,6 +86,7 @@ default failure domain for objectStorage.
 | odf.mon.requests.cpu | int | `1` |  |
 | odf.mon.requests.memory | string | `"2Gi"` |  |
 | odf.namespace | string | `"openshift-storage"` |  |
+| odf.noobaaDbStorageClassName | string | `""` | StorageClass for the standalone MCG's NooBaa DB volume (only used when mcgStandalone is true). Empty leaves the choice to the ODF operator. |
 | odf.noobaacore.requests.cpu | int | `1` |  |
 | odf.noobaacore.requests.memory | string | `"4Gi"` |  |
 | odf.noobaadb.requests.cpu | int | `1` |  |
@@ -96,6 +99,8 @@ default failure domain for objectStorage.
 | odf.serviceUrl | string | `"http://rook-ceph-rgw-ocs-storagecluster-cephobjectstore.openshift-storage.svc.cluster.local"` |  |
 | odf.storageClass.name | string | `"ocs-storagecluster-ceph-rgw"` |  |
 | odf.storageClass.objectStoreName | string | `"ocs-storagecluster-cephobjectstore"` |  |
+| odf.storageDeviceSets.count | int | `1` | Number of storage device sets (OSD groups) in the StorageCluster. |
+| odf.storageDeviceSets.replica | int | `3` | OSD replicas per storage device set. |
 | rbac.roleBindings[0].createBinding | bool | `true` |  |
 | rbac.roleBindings[0].name | string | `"label-storage-nodes"` |  |
 | rbac.roleBindings[0].roleRef.kind | string | `"ClusterRole"` |  |
@@ -139,6 +144,7 @@ default failure domain for objectStorage.
 | route.service.weight | int | `100` |  |
 | serviceAccountName | string | `"odf-node-label-sa"` |  |
 | storageSystem.deploy | bool | `false` |  |
+| storageSystem.inventory.minimumLabeledNodes | int | `3` | Minimum number of labeled nodes the label-nodes Job requires (when selecting nodes by nodeJobLabelSelector) before it succeeds. Lower it on single-node / few-node clusters. |
 | storageSystem.inventory.nodeJobLabelSelector | string | `"node-role.kubernetes.io/worker="` |  |
 | storageSystem.inventory.nodes[0] | string | `"nodeA"` |  |
 | storageSystem.inventory.nodes[1] | string | `"nodeB"` |  |

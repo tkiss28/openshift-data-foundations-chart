@@ -7,6 +7,17 @@ odf:
   serviceUrl: "http://rook-ceph-rgw-ocs-storagecluster-cephobjectstore.openshift-storage.svc.cluster.local"
   externalUrl: "https://s3-rgw-openshift-storage"
   enable_mirroring: false
+  # -- Deploy only the standalone Multicloud Object Gateway (NooBaa): the
+  # StorageCluster is created without storageDeviceSets or Ceph daemons and
+  # with multiCloudGateway.reconcileStrategy: standalone, so no OSDs, monitors
+  # or RGW are deployed. Fits single-node / few-node clusters (SNO). Requires
+  # objectStorage.enable: true; skips the node-labeling Jobs, the wait-for-mcp
+  # Job, the CephObjectStore and the RGW StorageClass/Route. The ODF operator
+  # must already be installed (this chart does not subscribe to it).
+  mcgStandalone: false
+  # -- StorageClass for the standalone MCG's NooBaa DB volume (only used when
+  # mcgStandalone is true). Empty leaves the choice to the ODF operator.
+  noobaaDbStorageClassName: ""
   mon:
     requests:
        cpu: 1
@@ -39,6 +50,11 @@ odf:
   # preparePlacement on the StorageCluster storageDeviceSets, allowing topology spread
   # constraints or affinity rules to control OSD prepare pod scheduling.
   preparePlacement: {}
+  storageDeviceSets:
+    # -- Number of storage device sets (OSD groups) in the StorageCluster.
+    count: 1
+    # -- OSD replicas per storage device set.
+    replica: 3
   storageClass:
     name: ocs-storagecluster-ceph-rgw
     # name: openshift-storage.noobaa.io
@@ -63,6 +79,8 @@ objectStorage:
   metadataPool:
     # -- Failuredomain for the metadataPool
     failureDomain: host
+    # -- Number of replicas for the metadataPool
+    replicas: 3
   gateway:
     instances: 2
 
@@ -79,7 +97,12 @@ storageSystem:
   inventory:
     nodeJobLabelSelector: 'node-role.kubernetes.io/worker='
     useSpecificNodes: true # true/false to label a specific set of nodes to be part of ODF
-    nodes: # At least specify three nodes
+    # -- Minimum number of labeled nodes the label-nodes Job requires (when
+    # selecting nodes by nodeJobLabelSelector) before it succeeds. Lower it
+    # on single-node / few-node clusters.
+    minimumLabeledNodes: 3
+    # Node names to label when useSpecificNodes is true.
+    nodes:
       - nodeA
       - nodeB
       - nodeC
