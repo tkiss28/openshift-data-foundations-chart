@@ -26,6 +26,9 @@ tests:
           path: spec.dataPool.replicated.size
           value: 3
       - equal:
+          path: spec.metadataPool.replicated.size
+          value: 3
+      - equal:
           path: spec.gateway.instances
           value: 2
       - equal:
@@ -55,6 +58,19 @@ tests:
       - equal:
           path: spec.metadataPool.failureDomain
           value: host
+
+  - it: Should allow overriding the metadataPool replica size
+    set:
+      objectStorage:
+        metadataPool:
+          replicas: 1
+    asserts:
+      - equal:
+          path: spec.metadataPool.replicated.size
+          value: 1
+      - equal:
+          path: spec.dataPool.replicated.size
+          value: 3
 
   - it: Should output nothing in standalone MCG mode
     set:

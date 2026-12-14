@@ -55,10 +55,11 @@ trap 'echo "Cancelled by SIGTERM; exiting 143 without success"; exit 143' TERM
 oc label node {{ . }} cluster.ocs.openshift.io/openshift-storage='' --overwrite
 {{- end }}
 {{- else }}
+{{- $minNodes := .Values.storageSystem.inventory.minimumLabeledNodes | default 3 -}}
 oc label nodes -l {{ .Values.storageSystem.inventory.nodeJobLabelSelector | squote }} cluster.ocs.openshift.io/openshift-storage='' --overwrite
 LABELED_COUNT=$(oc get nodes -l cluster.ocs.openshift.io/openshift-storage --no-headers 2>/dev/null | wc -l)
-if [ "$LABELED_COUNT" -lt 3 ]; then
-  echo "Error: Only $LABELED_COUNT node(s) were labeled. At least 3 nodes must be labeled."
+if [ "$LABELED_COUNT" -lt {{ $minNodes }} ]; then
+  echo "Error: Only $LABELED_COUNT node(s) were labeled. At least {{ $minNodes }} nodes must be labeled."
   exit 1
 fi
 echo "Successfully labeled $LABELED_COUNT node(s)"

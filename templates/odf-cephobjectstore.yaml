@@ -3,7 +3,7 @@ apiVersion: ceph.rook.io/v1
 kind: CephObjectStore
 metadata:
   name: ocs-storagecluster-cephobjectstore
-  namespace: openshift-storage
+  namespace: {{ .Values.odf.namespace }}
 spec:
   dataPool:
     erasureCoded:
@@ -52,5 +52,5 @@ spec:
       dataChunks: 0
     failureDomain: {{ .Values.objectStorage.metadataPool.failureDomain }}
     replicated:
-      size: 3
+      size: {{ .Values.objectStorage.metadataPool.replicas | default 3 }}
 {{- end -}}

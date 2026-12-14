@@ -46,6 +46,11 @@ odf:
   # preparePlacement on the StorageCluster storageDeviceSets, allowing topology spread
   # constraints or affinity rules to control OSD prepare pod scheduling.
   preparePlacement: {}
+  storageDeviceSets:
+    # -- Number of storage device sets (OSD groups) in the StorageCluster.
+    count: 1
+    # -- OSD replicas per storage device set.
+    replica: 3
   storageClass:
     name: ocs-storagecluster-ceph-rgw
     # name: openshift-storage.noobaa.io
@@ -70,6 +75,8 @@ objectStorage:
   metadataPool:
     # -- Failuredomain for the metadataPool
     failureDomain: host
+    # -- Number of replicas for the metadataPool
+    replicas: 3
   gateway:
     instances: 2
 
@@ -86,7 +93,12 @@ storageSystem:
   inventory:
     nodeJobLabelSelector: 'node-role.kubernetes.io/worker='
     useSpecificNodes: true # true/false to label a specific set of nodes to be part of ODF
-    nodes: # At least specify three nodes
+    # -- Minimum number of labeled nodes the label-nodes Job requires (when
+    # selecting nodes by nodeJobLabelSelector) before it succeeds. Lower it
+    # on single-node / few-node clusters.
+    minimumLabeledNodes: 3
+    # Node names to label when useSpecificNodes is true.
+    nodes:
       - nodeA
       - nodeB
       - nodeC

@@ -50,8 +50,8 @@ spec:
   storageDeviceSets:
   - name: ocs-deviceset
     config: {}
-    count: 1
-    replica: 3
+    count: {{ .Values.odf.storageDeviceSets.count }}
+    replica: {{ .Values.odf.storageDeviceSets.replica }}
     resources:
       requests:
         cpu: {{ .Values.odf.osd.requests.cpu | squote }}

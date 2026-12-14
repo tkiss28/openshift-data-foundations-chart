@@ -85,6 +85,29 @@ tests:
           path: spec.resources.noobaa-db.requests.memory
           value: 4Gi
 
+  - it: Should default storageDeviceSets to count 1 and replica 3
+    asserts:
+      - equal:
+          path: spec.storageDeviceSets[0].count
+          value: 1
+      - equal:
+          path: spec.storageDeviceSets[0].replica
+          value: 3
+
+  - it: Should allow overriding storageDeviceSets count and replica
+    set:
+      odf:
+        storageDeviceSets:
+          count: 2
+          replica: 1
+    asserts:
+      - equal:
+          path: spec.storageDeviceSets[0].count
+          value: 2
+      - equal:
+          path: spec.storageDeviceSets[0].replica
+          value: 1
+
   - it: Should render a NooBaa-only StorageCluster when mcgStandalone is set
     set:
       odf:
